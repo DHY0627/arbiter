@@ -1,21 +1,38 @@
-MIT License
+Copyright (c) 2026 DHY0627. All Rights Reserved.
+版权所有 (c) 2026 DHY0627。保留所有权利。
 
-Copyright (c) 2026 Debian/Arbiter Security Research
+本仓库（项目「arbiter」，包含全部文档、PoC、脚本、证据、反汇编与分析结论，以下统称「本材料」）采用「保留所有权利」(All Rights Reserved) 的专有许可。**本项目不是开源软件**，不授予任何使用、修改或分发权利。
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+未经著作权人事先书面许可，任何人不得：
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. **使用**本材料，包括但不限于运行、编译、部署、测试、评测，或将其中任何代码、PoC、结论、方法用于任何实际场景、产品、服务、系统或比赛；
+2. **复制、分发、再分发、公开传播、镜像、镜像托管**本材料的全部或任何部分；
+3. **修改、改编、翻译、演绎、合并、创建衍生作品**；
+4. **商业或非商业利用**，包括但不限于用于训练机器学习模型、构建数据集、或作为任何课程/产品的组成部分；
+5. **再许可、转让、出租、出售**本材料或其中任何权利。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+本材料仅以「现状」（AS IS）提供，不附带任何明示或暗示的担保，包括但不限于适销性、特定用途适用性及不侵权担保。在任何情况下，著作权人均不对因使用或无法使用本材料而产生的任何直接、间接、偶然、特殊或后果性损害承担责任，无论其基于合同、侵权或其他理论。
+
+本许可不授予任何商标权、专利许可或任何形式的实施许可。
+
+若本许可的任何条款被认定无效或不可执行，其余条款仍完全有效。
+
+---
+
+Copyright (c) 2026 DHY0627. All Rights Reserved.
+
+This repository (project "arbiter", including all documentation, PoCs, scripts, evidence, disassembly and analysis results, collectively "the Material") is licensed under a proprietary "All Rights Reserved" license. **This is NOT open source software** and grants NO right to use, modify, or distribute.
+
+Without the prior written permission of the copyright holder, no person may:
+
+1. Use the Material, including but not limited to running, compiling, deploying, testing, evaluating, or applying any code, PoC, conclusion or method contained herein to any real-world scenario, product, service, system or competition;
+2. Copy, distribute, redistribute, publicly communicate, mirror, or host the Material in whole or in part;
+3. Modify, adapt, translate, merge, or create derivative works;
+4. Exploit the Material commercially or non-commercially, including for training machine-learning models, building datasets, or as part of any course or product;
+5. Sublicense, assign, rent, or sell the Material or any rights therein.
+
+The Material is provided "AS IS", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and noninfringement. In no event shall the copyright holder be liable for any claim, damages or other liability, whether in an action of contract, tort or otherwise, arising from, out of or in connection with the Material or the use or other dealings in the Material.
+
+This license grants no trademark rights, patent licenses, or any form of implementation license.
+
+If any provision of this license is held invalid or unenforceable, the remaining provisions shall remain in full force and effect.
