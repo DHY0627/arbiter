@@ -1,0 +1,30 @@
+fulltext_e         | ans=-1 out=空 | Player's string differs with the answer  | 0
+mlmn_float_1e      | ans=-1 out=空 | Right output!!!                          | 10
+mlmn_float_2e      | ans=-1 out=空 | Right output!!!                          | 10
+mlmn_float_3e      | ans=-1 out=空 | Right output!!!                          | 10
+mlmn_float_4e      | ans=-1 out=空 | Right output!!!                          | 10
+mlmn_float_5e      | ans=-1 out=空 | Right output!!!                          | 10
+mlmn_int_e         | ans=-1 out=空 | Right output!!!                          | 10
+mlsn_float_1e      | ans=-1 out=空 | Right output!!!                          | 10
+mlsn_float_2e      | ans=-1 out=空 | Right output!!!                          | 10
+mlsn_float_3e      | ans=-1 out=空 | Right output!!!                          | 10
+mlsn_float_4e      | ans=-1 out=空 | Right output!!!                          | 10
+mlsn_float_5e      | ans=-1 out=空 | Right output!!!                          | 10
+mlsn_int_e         | ans=-1 out=空 | Right output!!!                          | 10
+mlss_filterspace_e | ans=-1 out=空 | Player's string differs with the answer! | 0
+mlss_nofilterspace_e | ans=-1 out=空 | Player's string differs with the answer! | 0
+network_e          | ans=-1 out=空 | Player's output differs with the answer! | 0
+slmn_float_1e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slmn_float_2e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slmn_float_3e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slmn_float_4e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slmn_float_5e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slmn_int_e         | ans=-1 out=空 | Right output!!!                          | 10
+slsn_float_1e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slsn_float_2e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slsn_float_3e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slsn_float_4e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slsn_float_5e      | ans=-1 out=空 | Player's number differs with the answer! | 0
+slsn_int_e         | ans=-1 out=空 | Right output!!!                          | 10
+slss_filterspace_e | ans=-1 out=空 | Player's string differs with the answer! | 0
+slss_nofilterspace_e | ans=-1 out=空 | Player's string differs with the answer! | 0

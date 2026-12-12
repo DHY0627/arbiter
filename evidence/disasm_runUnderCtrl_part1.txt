@@ -1,0 +1,115 @@
+
+/home/ubuntu/Debian/Arbiter/local/arbiter_local:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000074a20 <runUnderCtrl(char*, float, int, float*, char*, int*)>:
+   74a20:	endbr64
+   74a24:	push   %r15
+   74a26:	mov    %rdi,%r15
+   74a29:	push   %r14
+   74a2b:	mov    %r8,%r14
+   74a2e:	push   %r13
+   74a30:	mov    %rcx,%r13
+   74a33:	push   %r12
+   74a35:	push   %rbp
+   74a36:	mov    %rdx,%rbp
+   74a39:	push   %rbx
+   74a3a:	movslq %esi,%rbx
+   74a3d:	sub    $0x48,%rsp
+   74a41:	movss  %xmm0,0xc(%rsp)
+   74a47:	mov    %fs:0x28,%rax
+   74a50:	mov    %rax,0x38(%rsp)
+   74a55:	xor    %eax,%eax
+   74a57:	call   12080 <sync@plt>
+   74a5c:	lea    -0x4b3(%rip),%rsi        # 745b0 <sig_child(int)>
+   74a63:	mov    $0x11,%edi
+   74a68:	call   12900 <signal@plt>
+   74a6d:	cmp    $0xffffffffffffffff,%rax
+   74a71:	je     74d71 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x351>
+   74a77:	mov    %rax,%r12
+   74a7a:	call   12fa0 <fork@plt>
+   74a7f:	mov    %eax,0x7a85b(%rip)        # ef2e0 <userprogrampid>
+   74a85:	test   %eax,%eax
+   74a87:	je     74b58 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x138>
+   74a8d:	js     74daf <runUnderCtrl(char*, float, int, float*, char*, int*)+0x38f>
+   74a93:	lea    -0x4da(%rip),%rsi        # 745c0 <sig_evaluate(int)>
+   74a9a:	mov    $0xe,%edi
+   74a9f:	lea    0x7a85a(%rip),%rbx        # ef300 <ruse>
+   74aa6:	call   12900 <signal@plt>
+   74aab:	cvttss2si 0xc(%rsp),%edi
+   74ab1:	call   74750 <set_ticker(int)>
+   74ab6:	jmp    74b16 <runUnderCtrl(char*, float, int, float*, char*, int*)+0xf6>
+   74ab8:	nopl   0x0(%rax,%rax,1)
+   74ac0:	pxor   %xmm1,%xmm1
+   74ac4:	pxor   %xmm0,%xmm0
+   74ac8:	movss  0xc(%rsp),%xmm2
+   74ace:	cvtsi2ssl (%rbx),%xmm1
+   74ad2:	cvtsi2ssl 0x7a82e(%rip),%xmm0        # ef308 <ruse+0x8>
+   74ada:	divss  0x255b6(%rip),%xmm0        # 9a098 <typeinfo name for CPrintReport+0x418>
+   74ae2:	addss  %xmm1,%xmm0
+   74ae6:	comiss %xmm0,%xmm2
+   74ae9:	movss  %xmm0,0x0(%rbp)
+   74aee:	jb     74bf8 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x1d8>
+   74af4:	cmpb   $0x7f,0x7a895(%rip)        # ef390 <exitstatus>
+   74afb:	jne    74bf8 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x1d8>
+   74b01:	call   12080 <sync@plt>
+   74b06:	mov    0x7a7d4(%rip),%edi        # ef2e0 <userprogrampid>
+   74b0c:	mov    $0x12,%esi
+   74b11:	call   12dd0 <kill@plt>
+   74b16:	xor    %eax,%eax
+   74b18:	mov    $0x12,%ecx
+   74b1d:	mov    %rbx,%rdi
+   74b20:	mov    $0x2,%edx
+   74b25:	rep stos %rax,%es:(%rdi)
+   74b28:	mov    0x7a7b2(%rip),%edi        # ef2e0 <userprogrampid>
+   74b2e:	lea    0x7a7cb(%rip),%rcx        # ef300 <ruse>
+   74b35:	lea    0x7a854(%rip),%rsi        # ef390 <exitstatus>
+   74b3c:	call   12b10 <wait4@plt>
+   74b41:	test   %eax,%eax
+   74b43:	jns    74ac0 <runUnderCtrl(char*, float, int, float*, char*, int*)+0xa0>
+   74b49:	mov    $0xffffff96,%eax
+   74b4e:	jmp    74c44 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x224>
+   74b53:	nopl   0x0(%rax,%rax,1)
+   74b58:	test   %ebx,%ebx
+   74b5a:	jg     74c70 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x250>
+   74b60:	xor    %edi,%edi
+   74b62:	call   12800 <alarm@plt>
+   74b67:	xor    %edi,%edi
+   74b69:	call   127c0 <close@plt>
+   74b6e:	xor    %esi,%esi
+   74b70:	xor    %eax,%eax
+   74b72:	lea    0x251e0(%rip),%rdi        # 99d59 <typeinfo name for CPrintReport+0xd9>
+   74b79:	call   129e0 <open@plt>
+   74b7e:	test   %eax,%eax
+   74b80:	jne    74e9f <runUnderCtrl(char*, float, int, float*, char*, int*)+0x47f>
+   74b86:	mov    $0x1,%edi
+   74b8b:	call   127c0 <close@plt>
+   74b90:	xor    %eax,%eax
+   74b92:	mov    $0x1,%esi
+   74b97:	lea    0x251bb(%rip),%rdi        # 99d59 <typeinfo name for CPrintReport+0xd9>
+   74b9e:	call   129e0 <open@plt>
+   74ba3:	cmp    $0x1,%eax
+   74ba6:	jne    74ec9 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x4a9>
+   74bac:	mov    $0xea60,%edi
+   74bb1:	call   12190 <seteuid@plt>
+   74bb6:	mov    $0xea60,%edi
+   74bbb:	call   13140 <setuid@plt>
+   74bc0:	mov    $0x7d0,%edi
+   74bc5:	call   13180 <setgid@plt>
+   74bca:	mov    $0x7d0,%edi
+   74bcf:	call   131d0 <setegid@plt>
+   74bd4:	xor    %edx,%edx
+   74bd6:	xor    %eax,%eax
+   74bd8:	mov    %r15,%rsi
+   74bdb:	mov    %r15,%rdi
+   74bde:	call   11970 <execl@plt>
+   74be3:	test   %eax,%eax
+   74be5:	js     74ef8 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x4d8>
+   74beb:	xor    %edi,%edi
+   74bed:	call   12b90 <exit@plt>
+   74bf2:	nopw   0x0(%rax,%rax,1)
+   74bf8:	comiss 0xc(%rsp),%xmm0
+   74bfd:	.byte 0xf
+   74bfe:	xchg   %esi,%edi

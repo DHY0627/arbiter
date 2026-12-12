@@ -1,0 +1,181 @@
+
+/home/ubuntu/Debian/Arbiter/local/arbiter_local:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000074c00 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x1e0>:
+   74c00:	add    %eax,(%rax)
+   74c02:	add    %cl,0x7a78705(%rbx)
+   74c08:	add    %cl,0x7fe283c2(%rcx)
+   74c0e:	add    $0x1,%edx
+   74c11:	cmp    $0x1,%dl
+   74c14:	jle    74c22 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x202>
+   74c16:	and    $0x7f,%eax
+   74c19:	cmp    $0xb,%eax
+   74c1c:	je     74e53 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x433>
+   74c22:	xor    %edi,%edi
+   74c24:	call   125e0 <wait@plt>
+   74c29:	xor    %edi,%edi
+   74c2b:	call   12800 <alarm@plt>
+   74c30:	call   12080 <sync@plt>
+   74c35:	mov    %r12,%rsi
+   74c38:	mov    $0x11,%edi
+   74c3d:	call   12900 <signal@plt>
+   74c42:	xor    %eax,%eax
+   74c44:	mov    0x38(%rsp),%rdx
+   74c49:	xor    %fs:0x28,%rdx
+   74c52:	jne    74ef3 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x4d3>
+   74c58:	add    $0x48,%rsp
+   74c5c:	pop    %rbx
+   74c5d:	pop    %rbp
+   74c5e:	pop    %r12
+   74c60:	pop    %r13
+   74c62:	pop    %r14
+   74c64:	pop    %r15
+   74c66:	ret
+   74c67:	nopw   0x0(%rax,%rax,1)
+   74c70:	mov    0x7a291(%rip),%rbp        # eef08 <stderr@GLIBC_2.2.5>
+   74c77:	mov    $0x1,%esi
+   74c7c:	mov    %ebx,%ecx
+   74c7e:	lea    0x2508d(%rip),%rdx        # 99d12 <typeinfo name for CPrintReport+0x92>
+   74c85:	lea    0x10(%rsp),%r12
+   74c8a:	mov    0x0(%rbp),%rdi
+   74c8e:	call   11c10 <__fprintf_chk@plt>
+   74c93:	mov    %r12,%rsi
+   74c96:	mov    $0x9,%edi
+   74c9b:	call   12fe0 <getrlimit@plt>
+   74ca0:	test   %eax,%eax
+   74ca2:	jne    74b60 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x140>
+   74ca8:	mov    0x0(%rbp),%rdi
+   74cac:	shl    $0x14,%rbx
+   74cb0:	mov    $0xffffffffffffffff,%rcx
+   74cb7:	lea    0x25065(%rip),%rdx        # 99d23 <typeinfo name for CPrintReport+0xa3>
+   74cbe:	mov    $0x1,%esi
+   74cc3:	mov    %rbx,0x20(%rsp)
+   74cc8:	lea    0x20(%rsp),%r13
+   74ccd:	movq   $0xffffffffffffffff,0x28(%rsp)
+   74cd6:	call   11c10 <__fprintf_chk@plt>
+   74cdb:	mov    0x0(%rbp),%rdi
+   74cdf:	mov    0x20(%rsp),%rcx
+   74ce4:	xor    %eax,%eax
+   74ce6:	mov    $0x1,%esi
+   74ceb:	lea    0x25031(%rip),%rdx        # 99d23 <typeinfo name for CPrintReport+0xa3>
+   74cf2:	call   11c10 <__fprintf_chk@plt>
+   74cf7:	mov    %r13,%rsi
+   74cfa:	mov    $0x9,%edi
+   74cff:	call   12c60 <setrlimit@plt>
+   74d04:	test   %eax,%eax
+   74d06:	je     74d43 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x323>
+   74d08:	mov    0x0(%rbp),%rcx
+   74d0c:	mov    $0x7,%edx
+   74d11:	mov    $0x1,%esi
+   74d16:	lea    0x2501b(%rip),%rdi        # 99d38 <typeinfo name for CPrintReport+0xb8>
+   74d1d:	call   123f0 <fwrite@plt>
+   74d22:	mov    0x18(%rsp),%rax
+   74d27:	mov    %r13,%rsi
+   74d2a:	mov    $0x9,%edi
+   74d2f:	mov    %rax,0x28(%rsp)
+   74d34:	mov    %rax,0x20(%rsp)
+   74d39:	call   12c60 <setrlimit@plt>
+   74d3e:	jmp    74b60 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x140>
+   74d43:	mov    %r12,%rsi
+   74d46:	mov    $0x9,%edi
+   74d4b:	call   12fe0 <getrlimit@plt>
+   74d50:	mov    0x10(%rsp),%rcx
+   74d55:	mov    0x0(%rbp),%rdi
+   74d59:	xor    %eax,%eax
+   74d5b:	lea    0x24fde(%rip),%rdx        # 99d40 <typeinfo name for CPrintReport+0xc0>
+   74d62:	mov    $0x1,%esi
+   74d67:	call   11c10 <__fprintf_chk@plt>
+   74d6c:	jmp    74b60 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x140>
+   74d71:	movdqa 0x25327(%rip),%xmm0        # 9a0a0 <typeinfo name for CPrintReport+0x420>
+   74d79:	movb   $0x0,0x20(%r13)
+   74d7e:	xor    %edi,%edi
+   74d80:	movups %xmm0,0x0(%r13)
+   74d85:	movdqa 0x25323(%rip),%xmm0        # 9a0b0 <typeinfo name for CPrintReport+0x430>
+   74d8d:	movups %xmm0,0x10(%r13)
+   74d92:	movl   $0x0,0x0(%rbp)
+   74d99:	movl   $0x0,(%r14)
+   74da0:	call   12800 <alarm@plt>
+   74da5:	mov    $0xffffff96,%eax
+   74daa:	jmp    74c44 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x224>
+   74daf:	movdqa 0x252e9(%rip),%xmm0        # 9a0a0 <typeinfo name for CPrintReport+0x420>
+   74db7:	movb   $0x0,0x20(%r13)
+   74dbc:	xor    %edi,%edi
+   74dbe:	movups %xmm0,0x0(%r13)
+   74dc3:	movdqa 0x252e5(%rip),%xmm0        # 9a0b0 <typeinfo name for CPrintReport+0x430>
+   74dcb:	movups %xmm0,0x10(%r13)
+   74dd0:	movl   $0x0,0x0(%rbp)
+   74dd7:	movl   $0x0,(%r14)
+   74dde:	call   12800 <alarm@plt>
+   74de3:	mov    %r12,%rsi
+   74de6:	mov    $0x11,%edi
+   74deb:	call   12900 <signal@plt>
+   74df0:	mov    $0xffffff96,%eax
+   74df5:	jmp    74c44 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x224>
+   74dfa:	xor    %edi,%edi
+   74dfc:	call   12800 <alarm@plt>
+   74e01:	call   12080 <sync@plt>
+   74e06:	mov    0x7a4d4(%rip),%edi        # ef2e0 <userprogrampid>
+   74e0c:	mov    $0x9,%esi
+   74e11:	call   12dd0 <kill@plt>
+   74e16:	xor    %edi,%edi
+   74e18:	call   125e0 <wait@plt>
+   74e1d:	mov    %r12,%rsi
+   74e20:	mov    $0x11,%edi
+   74e25:	movabs $0x74756f20656d6954,%rax
+   74e2f:	mov    %rax,0x0(%r13)
+   74e33:	mov    $0x2e,%eax
+   74e38:	mov    %ax,0x8(%r13)
+   74e3d:	movl   $0x0,(%r14)
+   74e44:	call   12900 <signal@plt>
+   74e49:	mov    $0xffffff99,%eax
+   74e4e:	jmp    74c44 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x224>
+   74e53:	xor    %edi,%edi
+   74e55:	call   12800 <alarm@plt>
+   74e5a:	call   12080 <sync@plt>
+   74e5f:	xor    %edi,%edi
+   74e61:	call   125e0 <wait@plt>
+   74e66:	movdqa 0x25252(%rip),%xmm0        # 9a0c0 <typeinfo name for CPrintReport+0x440>
+   74e6e:	mov    %r12,%rsi
+   74e71:	movabs $0x2e74696d696c20,%rax
+   74e7b:	mov    %rax,0x10(%r13)
+   74e7f:	mov    $0x11,%edi
+   74e84:	movups %xmm0,0x0(%r13)
+   74e89:	movl   $0x0,(%r14)
+   74e90:	call   12900 <signal@plt>
+   74e95:	mov    $0xffffff94,%eax
+   74e9a:	jmp    74c44 <runUnderCtrl(char*, float, int, float*, char*, int*)+0x224>
+   74e9f:	mov    0x7a062(%rip),%rax        # eef08 <stderr@GLIBC_2.2.5>
+   74ea6:	mov    $0x21,%edx
+   74eab:	mov    $0x1,%esi
+   74eb0:	lea    0x25081(%rip),%rdi        # 99f38 <typeinfo name for CPrintReport+0x2b8>
+   74eb7:	mov    (%rax),%rcx
+   74eba:	call   123f0 <fwrite@plt>
+   74ebf:	mov    $0x1,%edi
+   74ec4:	call   12b90 <exit@plt>
+   74ec9:	mov    0x7a038(%rip),%rax        # eef08 <stderr@GLIBC_2.2.5>
+   74ed0:	mov    $0x22,%edx
+   74ed5:	mov    $0x1,%esi
+   74eda:	lea    0x2507f(%rip),%rdi        # 99f60 <typeinfo name for CPrintReport+0x2e0>
+   74ee1:	mov    (%rax),%rcx
+   74ee4:	call   123f0 <fwrite@plt>
+   74ee9:	mov    $0x2,%edi
+   74eee:	call   12b90 <exit@plt>
+   74ef3:	call   11cb0 <__stack_chk_fail@plt>
+   74ef8:	mov    0x7a009(%rip),%rax        # eef08 <stderr@GLIBC_2.2.5>
+   74eff:	mov    $0x27,%edx
+   74f04:	mov    $0x1,%esi
+   74f09:	lea    0x25078(%rip),%rdi        # 99f88 <typeinfo name for CPrintReport+0x308>
+   74f10:	mov    (%rax),%rcx
+   74f13:	call   123f0 <fwrite@plt>
+   74f18:	call   13040 <__errno_location@plt>
+   74f1d:	mov    (%rax),%edi
+   74f1f:	call   12d20 <strerror@plt>
+   74f24:	mov    %rax,%rdi
+   74f27:	call   12840 <perror@plt>
+   74f2c:	or     $0xffffffff,%edi
+   74f2f:	call   12b90 <exit@plt>
+   74f34:	data16 cs nopw 0x0(%rax,%rax,1)
+   74f3f:	nop

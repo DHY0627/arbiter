@@ -1,0 +1,21 @@
+# 编译产物
+*.o
+*.out
+*.exe
+a.out
+build/
+
+# 评测临时文件
+/tmp/_eval.score
+*.ans.bak
+
+# 编辑器/系统
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# 本地分析残留
+*.dSYM/
+core
+core.*

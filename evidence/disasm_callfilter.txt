@@ -1,0 +1,63 @@
+
+/home/ubuntu/Debian/Arbiter/local/arbiter_local:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000075140 <callfilter(char*)>:
+   75140:	endbr64
+   75144:	push   %r13
+   75146:	mov    %rdi,%r13
+   75149:	push   %r12
+   7514b:	push   %rbp
+   7514c:	call   12080 <sync@plt>
+   75151:	mov    $0x1,%edi
+   75156:	call   124f0 <dup@plt>
+   7515b:	mov    $0x180,%edx
+   75160:	mov    $0x242,%esi
+   75165:	lea    0x24bfa(%rip),%rdi        # 99d66 <typeinfo name for CPrintReport+0xe6>
+   7516c:	mov    %eax,%r12d
+   7516f:	xor    %eax,%eax
+   75171:	call   129e0 <open@plt>
+   75176:	test   %eax,%eax
+   75178:	js     751c8 <callfilter(char*)+0x88>
+   7517a:	mov    %eax,%ebp
+   7517c:	mov    $0x1,%edi
+   75181:	call   127c0 <close@plt>
+   75186:	mov    $0x1,%esi
+   7518b:	mov    %ebp,%edi
+   7518d:	call   12ab0 <dup2@plt>
+   75192:	mov    %ebp,%edi
+   75194:	call   127c0 <close@plt>
+   75199:	mov    %r13,%rdi
+   7519c:	call   12580 <system@plt>
+   751a1:	mov    $0x1,%esi
+   751a6:	mov    %r12d,%edi
+   751a9:	mov    %eax,%r13d
+   751ac:	call   12ab0 <dup2@plt>
+   751b1:	mov    %r12d,%edi
+   751b4:	call   127c0 <close@plt>
+   751b9:	mov    %r13d,%eax
+   751bc:	pop    %rbp
+   751bd:	pop    %r12
+   751bf:	pop    %r13
+   751c1:	ret
+   751c2:	nopw   0x0(%rax,%rax,1)
+   751c8:	mov    $0xffffffff,%r13d
+   751ce:	jmp    751b1 <callfilter(char*)+0x71>
+
+00000000000751d0 <sampletest(CTaskInfo*, int, int*, float*, char*)>:
+   751d0:	endbr64
+   751d4:	push   %r15
+   751d6:	push   %r14
+   751d8:	push   %r13
+   751da:	push   %r12
+   751dc:	push   %rbp
+   751dd:	push   %rbx
+   751de:	sub    $0x1000,%rsp
+   751e5:	orq    $0x0,(%rsp)
+   751ea:	sub    $0xc48,%rsp
+   751f1:	mov    %rcx,0x18(%rsp)
+   751f6:	mov    %rdi,%rbp
+   751f9:	mov    $0x80,%ecx
+   751fe:	mov    %esi,%ebx

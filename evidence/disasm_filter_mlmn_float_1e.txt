@@ -1,0 +1,56 @@
+
+/home/ubuntu/Debian/Arbiter/local/filter/mlmn_float_1e:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000001400 <main+0x56>:
+    1400:	lea    0xca9(%rip),%rdi        # 20b0 <_IO_stdin_used+0xb0>
+    1407:	call   1130 <fwrite@plt>
+    140c:	mov    $0x0,%esi
+    1411:	lea    0xcb9(%rip),%rdi        # 20d1 <_IO_stdin_used+0xd1>
+    1418:	call   1229 <output>
+    141d:	mov    -0x30(%rbp),%rax
+    1421:	add    $0x18,%rax
+    1425:	mov    (%rax),%rcx
+    1428:	mov    -0x30(%rbp),%rax
+    142c:	add    $0x10,%rax
+    1430:	mov    (%rax),%rax
+    1433:	lea    0xbdf(%rip),%rdx        # 2019 <_IO_stdin_used+0x19>
+    143a:	mov    %rcx,%rsi
+    143d:	mov    %rax,%rdi
+    1440:	call   128a <open_files>
+    1445:	movss  0xcd7(%rip),%xmm0        # 2124 <_IO_stdin_used+0x124>
+    144d:	movss  %xmm0,-0x10(%rbp)
+    1452:	movss  -0x10(%rbp),%xmm0
+    1457:	movss  %xmm0,-0x14(%rbp)
+    145c:	mov    0x2bdd(%rip),%rax        # 4040 <fpout>
+    1463:	lea    -0x14(%rbp),%rdx
+    1467:	lea    0xc71(%rip),%rsi        # 20df <_IO_stdin_used+0xdf>
+    146e:	mov    %rax,%rdi
+    1471:	mov    $0x0,%eax
+    1476:	call   10c0 <__isoc99_fscanf@plt>
+    147b:	mov    0x2bae(%rip),%rax        # 4030 <fpans>
+    1482:	lea    -0x10(%rbp),%rdx
+    1486:	lea    0xc52(%rip),%rsi        # 20df <_IO_stdin_used+0xdf>
+    148d:	mov    %rax,%rdi
+    1490:	mov    $0x0,%eax
+    1495:	call   10c0 <__isoc99_fscanf@plt>
+    149a:	movss  -0x14(%rbp),%xmm0
+    149f:	movss  -0x10(%rbp),%xmm1
+    14a4:	subss  %xmm1,%xmm0
+    14a8:	movss  0xc80(%rip),%xmm1        # 2130 <_IO_stdin_used+0x130>
+    14b0:	andps  %xmm1,%xmm0
+    14b3:	cvtss2sd %xmm0,%xmm0
+    14b7:	comisd 0xc81(%rip),%xmm0        # 2140 <_IO_stdin_used+0x140>
+    14bf:	jbe    14ca <main+0x120>
+    14c1:	movl   $0x1,-0xc(%rbp)
+    14c8:	jmp    14ff <main+0x155>
+    14ca:	mov    0x2b6f(%rip),%rax        # 4040 <fpout>
+    14d1:	mov    %rax,%rdi
+    14d4:	call   1100 <feof@plt>
+    14d9:	test   %eax,%eax
+    14db:	je     1445 <main+0x9b>
+    14e1:	mov    0x2b48(%rip),%rax        # 4030 <fpans>
+    14e8:	mov    %rax,%rdi
+    14eb:	call   1100 <feof@plt>

@@ -1,0 +1,18 @@
+filter             | 输出           | 答案  | 判定消息                                     | 分数
+-----------------------------------------------------------------------------------------------------------
+mlmn_float_1e      | out=3              | ans=3    | Right output!!!                            | score=10
+mlmn_float_1e      | out=4              | ans=3    | Player's number differs with the answer!   | score=0
+mlmn_float_1e      | out=nan            | ans=3    | Right output!!!                            | score=10
+mlmn_float_1e      | out=inf            | ans=3    | Player's number differs with the answer!   | score=0
+mlmn_float_1e      | out=3.09           | ans=3    | Right output!!!                            | score=10
+mlmn_float_1e      | out=3.11           | ans=3    | Player's number differs with the answer!   | score=0
+slmn_float_1e      | out=3              | ans=3    | Right output!!!                            | score=10
+slmn_float_1e      | out=nan            | ans=3    | Player's number differs with the answer!   | score=0
+slmn_float_1e      | out=3.0000001      | ans=3    | Right output!!!                            | score=10
+mlsn_float_1e      | out=nan            | ans=3    | Right output!!!                            | score=10
+mlmn_float_5e      | out=nan            | ans=3    | Right output!!!                            | score=10
+mlmn_float_5e      | out=3.0000001      | ans=3    | Right output!!!                            | score=10
+mlmn_int_e         | out=3              | ans=3    | Right output!!!                            | score=10
+mlmn_int_e         | out=4294967299     | ans=3    | Right output!!!                            | score=10
+mlmn_int_e         | out=2147483651     | ans=3    | Player's number differs with the answer!   | score=0
+fulltext_e         | out=3              | ans=3    | Right Output!!!                            | score=10

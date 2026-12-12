@@ -1,0 +1,75 @@
+
+/home/ubuntu/Debian/Arbiter/local/arbiter_local:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000054380 <GetByFTP::ParsePasvReply(char*, char*, char*)>:
+   54380:	endbr64
+   54384:	push   %r14
+   54386:	push   %r13
+   54388:	push   %r12
+   5438a:	push   %rbp
+   5438b:	push   %rbx
+   5438c:	cmpb   $0x32,(%rsi)
+   5438f:	jne    5439a <GetByFTP::ParsePasvReply(char*, char*, char*)+0x1a>
+   54391:	cmpb   $0x32,0x1(%rsi)
+   54395:	mov    %rsi,%rdi
+   54398:	je     543b8 <GetByFTP::ParsePasvReply(char*, char*, char*)+0x38>
+   5439a:	lea    0x45410(%rip),%rdi        # 997b1 <_IO_stdin_used+0x17b1>
+   543a1:	call   12ff0 <puts@plt>
+   543a6:	xor    %eax,%eax
+   543a8:	pop    %rbx
+   543a9:	pop    %rbp
+   543aa:	pop    %r12
+   543ac:	pop    %r13
+   543ae:	pop    %r14
+   543b0:	ret
+   543b1:	nopl   0x0(%rax)
+   543b8:	cmpb   $0x37,0x2(%rsi)
+   543bc:	jne    5439a <GetByFTP::ParsePasvReply(char*, char*, char*)+0x1a>
+   543be:	mov    $0x28,%esi
+   543c3:	mov    %rdx,%r12
+   543c6:	mov    %rcx,%rbp
+   543c9:	call   12a70 <strchr@plt>
+   543ce:	mov    %rax,%r14
+   543d1:	xor    %eax,%eax
+   543d3:	test   %r14,%r14
+   543d6:	je     543a8 <GetByFTP::ParsePasvReply(char*, char*, char*)+0x28>
+   543d8:	add    $0x1,%r14
+   543dc:	mov    $0x4,%r13d
+   543e2:	mov    $0x2c,%esi
+   543e7:	mov    %r14,%rdi
+   543ea:	call   12a70 <strchr@plt>
+   543ef:	movb   $0x2e,(%rax)
+   543f2:	mov    %rax,%rbx
+   543f5:	sub    $0x1,%r13d
+   543f9:	jne    543e2 <GetByFTP::ParsePasvReply(char*, char*, char*)+0x62>
+   543fb:	movb   $0x0,(%rax)
+   543fe:	mov    %r14,%rsi
+   54401:	mov    %r12,%rdi
+   54404:	lea    0x1(%rbx),%r12
+   54408:	call   12980 <strcpy@plt>
+   5440d:	mov    %r12,%rdi
+   54410:	mov    $0x2c,%esi
+   54415:	call   12a70 <strchr@plt>
+   5441a:	mov    %r12,%rdi
+   5441d:	mov    $0xa,%edx
+   54422:	xor    %esi,%esi
+   54424:	mov    %rax,%r13
+   54427:	call   12160 <strtol@plt>
+   5442c:	lea    0x1(%r13),%rdi
+   54430:	mov    $0xa,%edx
+   54435:	xor    %esi,%esi
+   54437:	mov    %rax,%rbx
+   5443a:	call   12160 <strtol@plt>
+   5443f:	shl    $0x8,%ebx
+   54442:	mov    %r12,%rdi
+   54445:	xor    %r9d,%r9d
+   54448:	lea    (%rbx,%rax,1),%r8d
+   5444c:	lea    0x45359(%rip),%rcx        # 997ac <_IO_stdin_used+0x17ac>
+   54453:	mov    $0xffffffffffffffff,%rdx
+   5445a:	xor    %eax,%eax
+   5445c:	.byte 0xbe
+   5445d:	add    %eax,(%rax)
+	...

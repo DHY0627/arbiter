@@ -1,0 +1,91 @@
+
+/home/ubuntu/Debian/Arbiter/local/filter/slmn_float_1e:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000001380 <open_files+0xf6>:
+    1380:	push   %rbp
+    1381:	lock lea 0xca1(%rip),%rsi        # 202a <_IO_stdin_used+0x2a>
+    1389:	mov    %rax,%rdi
+    138c:	mov    $0x0,%eax
+    1391:	call   10f0 <fprintf@plt>
+    1396:	mov    $0x0,%esi
+    139b:	lea    0xce9(%rip),%rdi        # 208b <_IO_stdin_used+0x8b>
+    13a2:	call   1229 <output>
+    13a7:	nop
+    13a8:	leave
+    13a9:	ret
+
+00000000000013aa <main>:
+    13aa:	endbr64
+    13ae:	push   %rbp
+    13af:	mov    %rsp,%rbp
+    13b2:	sub    $0x30,%rsp
+    13b6:	mov    %edi,-0x24(%rbp)
+    13b9:	mov    %rsi,-0x30(%rbp)
+    13bd:	mov    %fs:0x28,%rax
+    13c6:	mov    %rax,-0x8(%rbp)
+    13ca:	xor    %eax,%eax
+    13cc:	movq   $0xffffffffffffffff,-0x18(%rbp)
+    13d4:	movq   $0xffffffffffffffff,-0x10(%rbp)
+    13dc:	movl   $0x0,-0x1c(%rbp)
+    13e3:	cmpl   $0x4,-0x24(%rbp)
+    13e7:	je     141a <main+0x70>
+    13e9:	mov    0x2c30(%rip),%rax        # 4020 <stderr@GLIBC_2.2.5>
+    13f0:	mov    %rax,%rcx
+    13f3:	mov    $0x20,%edx
+    13f8:	mov    $0x1,%esi
+    13fd:	lea    0xcac(%rip),%rdi        # 20b0 <_IO_stdin_used+0xb0>
+    1404:	call   1130 <fwrite@plt>
+    1409:	mov    $0x0,%esi
+    140e:	lea    0xcbc(%rip),%rdi        # 20d1 <_IO_stdin_used+0xd1>
+    1415:	call   1229 <output>
+    141a:	mov    -0x30(%rbp),%rax
+    141e:	add    $0x18,%rax
+    1422:	mov    (%rax),%rcx
+    1425:	mov    -0x30(%rbp),%rax
+    1429:	add    $0x10,%rax
+    142d:	mov    (%rax),%rax
+    1430:	lea    0xbe2(%rip),%rdx        # 2019 <_IO_stdin_used+0x19>
+    1437:	mov    %rcx,%rsi
+    143a:	mov    %rax,%rdi
+    143d:	call   128a <open_files>
+    1442:	mov    0x2bf7(%rip),%rax        # 4040 <fpout>
+    1449:	lea    -0x18(%rbp),%rdx
+    144d:	lea    0xc8b(%rip),%rsi        # 20df <_IO_stdin_used+0xdf>
+    1454:	mov    %rax,%rdi
+    1457:	mov    $0x0,%eax
+    145c:	call   10c0 <__isoc99_fscanf@plt>
+    1461:	mov    0x2bc8(%rip),%rax        # 4030 <fpans>
+    1468:	lea    -0x10(%rbp),%rdx
+    146c:	lea    0xc6c(%rip),%rsi        # 20df <_IO_stdin_used+0xdf>
+    1473:	mov    %rax,%rdi
+    1476:	mov    $0x0,%eax
+    147b:	call   10c0 <__isoc99_fscanf@plt>
+    1480:	mov    -0x18(%rbp),%rdx
+    1484:	mov    -0x10(%rbp),%rax
+    1488:	sub    %rax,%rdx
+    148b:	mov    %rdx,%rax
+    148e:	cvtsi2sd %rax,%xmm0
+    1493:	movq   0xc95(%rip),%xmm1        # 2130 <_IO_stdin_used+0x130>
+    149b:	andpd  %xmm1,%xmm0
+    149f:	comisd 0xc99(%rip),%xmm0        # 2140 <_IO_stdin_used+0x140>
+    14a7:	jbe    14b2 <main+0x108>
+    14a9:	movl   $0x1,-0x1c(%rbp)
+    14b0:	jmp    14e7 <main+0x13d>
+    14b2:	mov    0x2b87(%rip),%rax        # 4040 <fpout>
+    14b9:	mov    %rax,%rdi
+    14bc:	call   1100 <feof@plt>
+    14c1:	test   %eax,%eax
+    14c3:	je     1442 <main+0x98>
+    14c9:	mov    0x2b60(%rip),%rax        # 4030 <fpans>
+    14d0:	mov    %rax,%rdi
+    14d3:	call   1100 <feof@plt>
+    14d8:	test   %eax,%eax
+    14da:	je     1442 <main+0x98>
+    14e0:	movl   $0x0,-0x1c(%rbp)
+    14e7:	cmpl   $0x0,-0x1c(%rbp)
+    14eb:	je     1500 <main+0x156>
+    14ed:	.byte 0xbe
+	...
