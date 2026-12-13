@@ -144,7 +144,7 @@ filter/mlmn_float_1e in.txt out.txt ans.txt
 cat /tmp/_eval.score                      # Right output!!! / 10
 ```
 
-aarch64 主机需先准备 sysroot（详见 [docs/00-overview.md](docs/00-overview.md#复现环境)），或用仓库自带的脚本：
+aarch64 主机需先准备 sysroot（详见 [docs/00-overview.md](docs/00-overview.md#42-复现环境)），或用仓库自带的脚本：
 
 ```sh
 QEMU=/tmp/tools/usr/bin/qemu-x86_64 SYSROOT=/tmp/amd64-sysroot \

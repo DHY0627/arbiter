@@ -57,7 +57,7 @@
   | `nan` | **Right** | **10** |
   | `inf` | differs | 0 |
 
-- 复现命令见 [README](../../README.md) 与 [00-overview](../00-overview.md#复现环境)。
+- 复现命令见 [README](../../README.md) 与 [00-overview](../00-overview.md#42-复现环境)。
 
 ## 6. 修复建议
 
