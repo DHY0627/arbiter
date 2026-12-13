@@ -56,7 +56,15 @@ char *argv[] = { "/bin/cp", "-f", src, dst, NULL };
 - 若必须用 shell：**单引号包裹并转义内部单引号**（`'` → `'\''`），且用 `execvp` 直接执行固定 shell（`/bin/sh -c <escaped>`）。
 - 文件名白名单 `[A-Za-z0-9_-]{1,64}`。
 
-### 4. 判分器加固（V-26、V-27、V-28、V-29、V-30、V-31）
+### 4. 评测流程加固（V-32、V-33、V-34，新增）
+
+| 问题 | 修复 |
+|---|---|
+| 路径缓冲溢出（V-32） | 拼接前校验长度；`snprintf`/动态分配，禁止固定 1024 栈缓冲 |
+| 玩家名注入（V-33） | 名单导入白名单过滤；**禁止数据进 `system()`**，改 `posix_spawn`/`execve` 参数数组 |
+| 清理目录（V-34） | `getHome()` 规范化并限制白名单根；`lstat` 拒绝符号链接；只清理本次评测子目录；`fchdir` + `O_NOFOLLOW` |
+
+### 5. 判分器加固（V-26、V-27、V-28、V-29、V-30、V-31）
 
 | 问题 | 修复 |
 |---|---|
@@ -69,7 +77,7 @@ char *argv[] = { "/bin/cp", "-f", src, dst, NULL };
 
 **通用**：filter 加 `alarm(TIMEOUT)`，超时判错并 `_exit`；输出文件在读取前校验大小上限（如 10 MB）。
 
-### 5. 资源限制补全（V-14、V-16、V-20、V-21）
+### 6. 资源限制补全（V-14、V-16、V-20、V-21）
 
 - 父进程 `setrlimit(RLIMIT_CPU, ...)` 失效——超时应在**子进程**内设置（`alarm`/`RLIMIT_CPU` 在 fork 后）。
 - 补 `RLIMIT_AS`（地址空间，如 1 GB）、`RLIMIT_FSIZE`（如 200 MB）、`RLIMIT_NPROC`（如 64）、`RLIMIT_NOFILE`（如 256）、`RLIMIT_CORE=0`、`RLIMIT_STACK`。
@@ -77,7 +85,7 @@ char *argv[] = { "/bin/cp", "-f", src, dst, NULL };
 
 ## P2 — 中优先级
 
-### 6. 保护 filter 与分数文件（V-03、V-04、V-07、V-11、V-18）
+### 7. 保护 filter 与分数文件（V-03、V-04、V-07、V-11、V-18）
 
 - filter 副本放只读目录（root 所有，`0555`），或每次从只读源重新拷贝并 `md5sum` 校验。
 - `<task>.out` 用 `O_CREAT|O_EXCL|O_NOFOLLOW` 打开；读取时 `fstat` 校验常规文件。
@@ -85,14 +93,14 @@ char *argv[] = { "/bin/cp", "-f", src, dst, NULL };
 - `readscorefile`（0x74fd0）改 `fgets(buf, sizeof buf, f)`，禁止无界 `%s`（V-11）。
 - `memcpy`/`sprintf` 全部换 `snprintf`（V-18）。
 
-### 7. 网络与 FTP 加固（V-08、V-08b、V-09、V-10、V-13、V-22）
+### 8. 网络与 FTP 加固（V-08、V-08b、V-09、V-10、V-13、V-22）
 
 - `ParsePasvReply`（0x78380）用 `strtok` 逐段解析，避免 `sscanf` 溢出（V-08）；补 NULL 检查（V-08b）。
 - FTP 列表用 `strtokenize` 有界拷贝（V-10）。
 - 配置 FTP 时强制 FTPS/SSH 或本地文件模式；明文凭据不落盘（V-13）。
 - 所有 `popen()` 命令用 `execve` 参数数组（V-22）。
 
-### 8. 工程与健壮性（V-20、V-24）
+### 9. 工程与健壮性（V-20、V-24）
 
 - 全局变量 `taskNumber` 等共享状态：`sampletest` 每测试点重新初始化，或改 `task_local`。
 - 评测使用独立临时目录（`mkdtemp`），结束后整体删除；评测前校验工作目录为空（V-24）。
@@ -104,7 +112,7 @@ char *argv[] = { "/bin/cp", "-f", src, dst, NULL };
 修复后建议：
 
 ```sh
-# 1. 32 条漏洞的 PoC 均失败（判错/无法提权/卡死）
+# 1. 35 条漏洞的 PoC 均失败（判错/无法提权/卡死）
 for p in poc/*.sh; do sh "$p"; done
 
 # 2. 正常提交仍判对

@@ -1,0 +1,114 @@
+# 证据：MyThread::evalPlayer / MyThread::gotoDir（V-32 / V-33 / V-34）
+
+样本：`arbiter_local`（SHA 见 README，BuildID cd86a5760d699faf0dd2c59ff7387118f8339c3a）
+工具：x86_64-linux-gnu-objdump -d；RVA 即文件偏移所在 .text（0x10000 起）。
+
+## 1. 相关符号
+
+```
+0000000000064520 T MyThread::evalPlayer(QString, int, bool*)      （0x64520–0x66440）
+0000000000066440 T MyThread::gotoDir()                            （0x66440–0x66620）
+0000000000066620 T MyThread::run()                                （0x66620–0x66850）
+000000000006a040 T CPlayerInfo::importPlayerInfo(QString)         （名单导入）
+00000000000203d5 t MainWindow::evalSelectPlayersSlot()            （填 evallist）
+```
+
+## 2. evalPlayer：rm -rf * → sprintf → cp -rf %s/%s/* ./ → system（V-33）
+
+```asm
+65447:  lea    0x345e1(%rip),%rdi        # 99a2f <"rm -rf *">
+6544e:  call   12580 <system@plt>
+
+65453:  mov    0x18(%r14),%eax
+65457:  push   0x38(%rsp)
+6545b:  lea    0x3305b(%rip),%r9         # 984bd <"players">
+65462:  lea    0x345cf(%rip),%rcx         # 99a38 <"%s/%s/day%d/%s">
+65469:  mov    $0x400,%edx
+6546e:  mov    $0x1,%esi
+65474:  mov    0x50(%rsp),%r8            # home
+6547b:  mov    0x10(%rsp),%rdi
+65480:  call   13260 <__sprintf_chk@plt>  # <home>/players/day<N>/<player>
+
+65485:  mov    0x20(%rsp),%r9
+6548f:  mov    0x10(%rsp),%r8
+65494:  mov    $0x1,%esi
+65499:  mov    $0x400,%edx
+6549e:  lea    0x345a2(%rip),%rcx         # 99a47 <"cp -rf %s/%s/* ./">
+654a5:  call   13260 <__sprintf_chk@plt>
+654af:  call   12580 <system@plt>
+```
+
+另两处 `system` 在 0x65836、0x65898，同函数内同模板（任务/玩家名拼接）。
+
+## 3. evalPlayer：__strcpy_chk / __sprintf_chk 目标 0x400（V-32）
+
+```asm
+645fd:  call   __strcpy_chk@plt          # dest 栈 0x400
+6467f:  call   __strcpy_chk@plt          # dest 栈 0x400
+653fb:  call   __strcpy_chk@plt          # dest 栈 0x400
+657cf:  call   __strcpy_chk@plt          # dest 栈 0x400
+
+65360:  mov    $0x400,%edx               # __sprintf_chk maxlen
+65365:  lea    0x34e1b(%rip),%r9         # 9a187 <"result">
+65379:  lea    0x34684(%rip),%rcx         # 99a04 <"%s/%s/day%d/%s/%s.result">
+65399:  call   13260 <__sprintf_chk@plt>
+6586b:  call   13260 <__sprintf_chk@plt>
+6588e:  call   13260 <__sprintf_chk@plt>
+```
+
+拼接字段来源：`CDayInfo::getHome()`（GUI 配置）、名单文件玩家名、题包任务名。
+
+## 4. gotoDir：chdir 后 find|unlink;rm -rf *（V-34）
+
+```asm
+66467:  call   19fb0 <CDayInfo::getHome()>
+66506:  call   12780 <QString::toLatin1_helper>
+66540:  lea    0x33512(%rip),%r9         # 99a59 <"tmp">
+66549:  lea    0x31f75(%rip),%rcx         # 984c5 <"%s/%s">
+6655a:  call   13260 <__sprintf_chk@plt>  # <home>/tmp（0x100 栈缓冲）
+6657d:  call   131b0 <chdir@plt>
+66587:  lea    0x334d2(%rip),%rdi         # 99a60 <"find -name \"*\"|xargs -l1 unlink;rm -rf *">
+6658e:  call   12580 <system@plt>
+665ba:  call   131b0 <chdir@plt>         # 失败路径回退
+```
+
+## 5. run()：gotoDir 失败即不评测
+
+```asm
+66645:  call   66440 <MyThread::gotoDir()>
+6664a:  test   %al,%al
+6664c:  jne    66678                  # 成功才进入 evallist 循环
+66678:  lea    0x889c2(%rip),%r13      # ef048 <evallist>
+...
+666de:  call   12620 <QString::operator=>
+666ff:  call   96ad0 <MyThread::startEvalPlayer(int)>
+66732:  call   64520 <MyThread::evalPlayer(QString,int,bool*)>
+```
+
+## 6. 相关字符串常量
+
+| RVA | 内容 |
+|---|---|
+| 0x984bd | `players` |
+| 0x984c5 | `%s/%s` |
+| 0x99a04 | `%s/%s/day%d/%s/%s.result` |
+| 0x99a2f | `rm -rf *` |
+| 0x99a38 | `%s/%s/day%d/%s` |
+| 0x99a47 | `cp -rf %s/%s/* ./` |
+| 0x99a59 | `tmp` |
+| 0x99a60 | `find -name "*"|xargs -l1 unlink;rm -rf *` |
+| 0x99d77 | `chmod +x ./%s` |
+| 0x99db1 | `cp -f %s ./%s.in` |
+| 0x99dc2 | `chmod 444 ./%s.in` |
+| 0x99df3 | `./%s %s.in %s.out %s` |
+
+## 7. 名单导入链
+
+```
+MainWindow::importPlayerSlot(0x1da60)
+  → QFileDialog::getOpenFileName
+  → CPlayerInfo::importPlayerInfo(QString) @0x6a040
+      QFile + QTextStream::readLine + QString::section（无长度/字符过滤）
+  → MainWindow::evalSelectPlayersSlot() @0x203d5 → QList<evaldata> evallist
+  → MyThread::run() @0x66620 → evalPlayer()
+```

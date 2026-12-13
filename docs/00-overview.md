@@ -142,5 +142,6 @@ cat /tmp/_eval.score
 | 判分器逻辑 | V-26 V-27 V-28 V-29 V-30 V-31 | NaN、eps 过宽、位模式比较、整数截断、FIFO、默认值 -1 |
 | 内存安全与注入 | V-08 V-08b V-09 V-10 V-12 V-19 V-23 V-25 | `strcpy`/`sscanf`/`system()` 拼接 |
 | 网络与工程 | V-13 V-14 V-21 V-22 | 明文口令、rlimit 可解除、编译无限制、CRLF |
+| 评测流程（补充） | V-32 V-33 V-34 | 路径长度溢出 abort、玩家名注入 `system()`、清理命令作用于可配置目录 |
 
 修复建议汇总见 [remediation.md](remediation.md)。

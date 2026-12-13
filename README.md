@@ -32,7 +32,7 @@ Arbiter Local 的信任模型是「使用者只评自己的题、自己的代码
 
 ---
 
-## 三、漏洞总览（32 条）
+## 三、漏洞总览（35 条）
 
 > 等级：🔴 高危 / 🟠 中危 / 🟡 低危；证据：A = 反汇编，B = 原版 ELF 实测。
 > 点击编号进入单条漏洞详情（触发原理 / 触发过程 / PoC / 修复）。
@@ -85,6 +85,14 @@ Arbiter Local 的信任模型是「使用者只评自己的题、自己的代码
 | [V-23](docs/vulnerabilities/V-23-filename-space.md) | 文件名空格错位 | 全部 `system()` 模板 | 🟡 | A |
 | [V-25](docs/vulnerabilities/V-25-adddir-injection.md) | `adddir` 命令注入 | 0x93910 | 🟠 | A |
 
+### 评测流程（V-32–V-34，2026-12-13 补充）
+
+| 编号 | 漏洞 | 位置 | 等级 | 证据 |
+|---|---|---|---|---|
+| [V-32](docs/vulnerabilities/V-32-evalplayer-path-overflow.md) | 评测路径无长度校验，超长路径 abort | `evalPlayer` 0x645fd/0x653fb/0x65399 | 🟠 | A |
+| [V-33](docs/vulnerabilities/V-33-playername-command-injection.md) | 玩家名未过滤拼入 `system()` | `evalPlayer` 0x654af（`cp -rf %s/%s/* ./`） | 🔴 | A+B |
+| [V-34](docs/vulnerabilities/V-34-gotodir-cleanup.md) | 评测前 `find|unlink; rm -rf *` 作用于可配置目录 | `gotoDir` 0x6658e | 🟠 | A |
+
 ### 网络与工程问题
 
 | 编号 | 漏洞 | 位置 | 等级 | 证据 |
@@ -101,7 +109,7 @@ Arbiter Local 的信任模型是「使用者只评自己的题、自己的代码
 ### 1. 查看报告
 
 - 项目总览：[docs/00-overview.md](docs/00-overview.md)（样本信息、执行链、审计方法、证据分级）
-- 单条漏洞：[docs/vulnerabilities/](docs/vulnerabilities/)（共 32 篇）
+- 单条漏洞：[docs/vulnerabilities/](docs/vulnerabilities/)（共 35 篇）
 - 与第三方材料的交叉复核：[docs/third-party-comparison.md](docs/third-party-comparison.md)
 - 统一修复建议：[docs/remediation.md](docs/remediation.md)
 
@@ -153,6 +161,7 @@ PoC 清单见 [poc/README.md](poc/README.md)，每个 PoC 文件头部注明了�
 | [12_fifo_hang.sh](poc/12_fifo_hang.sh) | V-30 | 把输出做成 FIFO，filter `fopen` 永久阻塞 |
 | [13_default_minus1.cpp](poc/13_default_minus1.cpp) | V-31 | 空输出，答案 -1 时 14 个数值判分器满分 |
 | [14_setuid_root.cpp](poc/14_setuid_root.cpp) | V-01 | root 启动场景下 `setuid(0)` 恢复 root euid |
+| [15_playername_injection.sh](poc/15_playername_injection.sh) | V-33 | 演示玩家名拼入 `cp -rf` 后的命令截断（dry-run，不执行） |
 
 其中判分类 PoC（01–04、13）已用**原版 filter** 在本机实测通过；其余为环境相关路径，需在真实评测目录下运行（见各文件头部注释）。
 
@@ -180,11 +189,11 @@ arbiter-audit/
 │   ├── 00-overview.md             # 背景、执行链、方法、环境
 │   ├── third-party-comparison.md  # 与既有审计材料的交叉复核
 │   ├── remediation.md             # 统一修复建议
-│   └── vulnerabilities/           # 31 篇单漏洞详解
+│   └── vulnerabilities/           # 35 篇单漏洞详解
 │       ├── V-01-setuid-order.md
 │       ├── V-02-read-answer.md
 │       └── ...
-├── poc/                           # 14 个验证性 PoC 源码
+├── poc/                           # 15 个验证性 PoC 源码
 ├── evidence/                      # 反汇编片段与实测矩阵
 └── scripts/                       # 复现与构建脚本
 ```
