@@ -213,8 +213,16 @@ arbiter-audit/
 │       └── ...
 ├── poc/                           # 15 个验证性 PoC 源码
 ├── evidence/                      # 反汇编片段与实测矩阵
+├── fix/                           # 修复代码（本次新增）
+│   ├── arbiter_harden.c           # LD_PRELOAD 运行时加固库
+│   ├── safe_filter.c              # 安全判分器参考实现
+│   ├── wrapper.sh                 # root 启动 + 资源限制封装
+│   ├── patch-notes.md             # 源码级修复建议
+│   └── tests/                     # 加固/判分器自测
 └── scripts/                       # 复现与构建脚本
 ```
+
+> 修复代码的用法与覆盖范围见 [fix/README.md](fix/README.md)。
 
 ---
 
