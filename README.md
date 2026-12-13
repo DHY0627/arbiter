@@ -80,7 +80,7 @@ Arbiter Local 的信任模型是「使用者只评自己的题、自己的代码
 | [V-08b](docs/vulnerabilities/V-08b-ftp-null-deref.md) | `ParsePasvReply` 空指针写 | 0x543ea | 🟡 | A |
 | [V-09](docs/vulnerabilities/V-09-setalltask-sscanf.md) | `setAllTask` 无宽度 `%s` | 0x5fd17 | 🟠 | A |
 | [V-10](docs/vulnerabilities/V-10-ftp-list-strcpy.md) | FTP `List` 512B 缓冲 + `strcpy` | 0x549be | 🟠 | A |
-| [V-12](docs/vulnerabilities/V-12-rm-rf-injection.md) | `rm -rf %s;rm -rf %s.o` 注入 | 0x99e55 | 🔴 | A |
+| [V-12](docs/vulnerabilities/V-12-rm-rf-injection.md) | `rm -rf %s;rm -rf %s.o` 注入 | 0x99e55 | 🟠 | A |
 | [V-19](docs/vulnerabilities/V-19-gcc-injection.md) | 编译模板注入 | `GenCompCmd` 0x7464f | 🟠 | A |
 | [V-23](docs/vulnerabilities/V-23-filename-space.md) | 文件名空格错位 | 全部 `system()` 模板 | 🟡 | A |
 | [V-25](docs/vulnerabilities/V-25-adddir-injection.md) | `adddir` 命令注入 | 0x93910 | 🟠 | A |
@@ -103,6 +103,24 @@ Arbiter Local 的信任模型是「使用者只评自己的题、自己的代码
 | [V-22](docs/vulnerabilities/V-22-ftp-crlf.md) | FTP 命令 CRLF 注入 | FTP 层 | 🟡 | A |
 
 ---
+
+### 触发前提分类（谁能让漏洞成立）
+
+并非所有漏洞都「选手随便提交代码就能触发」。按触发前提分三类，便于评估实际风险：
+
+| 类别 | 含义 | 条目 |
+|---|---|---|
+| **A. 选手单方面可触发** | 只需选手自己的程序，不需要任何特殊名字/配置 | V-01 V-02 V-03 V-04 V-05 V-06 V-07 V-14 V-15 V-16 V-17 V-20 V-21 V-24 V-26 V-27 V-28 V-29 V-30 V-31 |
+| **B. 需特殊名字（名单/题包目录名/文件名）** | 名字字段被污染才能成立；选手不能自由命名自己的代码文件 | V-12 V-19 V-22 V-23 V-25 V-32 V-33 |
+| **C. 需不可信服务端/题包/配置** | 连接不可信 FTP、加载被篡改的题包或配置文件 | V-08 V-08b V-09 V-10 V-11 V-13 V-18 V-34 |
+
+关键点（与 [V-19](docs/vulnerabilities/V-19-gcc-injection.md)、[V-33](docs/vulnerabilities/V-33-playername-command-injection.md) 的说明一致）：
+
+- 编译所用源文件名来自题包 CCL 配置（`CTaskInfo::getCcl(i)`），选手不能自由命名；
+- 玩家名来自名单文件，由老师/平台录入，选手不可控；
+- 因此 B 类漏洞属于「评测环境管理面」，需评测机被投毒、名单被替换或题包被篡改才成立。
+
+各条目的「2.1 现实性说明」小节记录了对应的触发前提。
 
 ## 四、快速开始
 
