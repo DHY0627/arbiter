@@ -90,7 +90,7 @@ Arbiter Local 的信任模型是「使用者只评自己的题、自己的代码
 | 编号 | 漏洞 | 位置 | 等级 | 证据 |
 |---|---|---|---|---|
 | [V-32](docs/vulnerabilities/V-32-evalplayer-path-overflow.md) | 评测路径无长度校验，超长路径 abort | `evalPlayer` 0x645fd/0x653fb/0x65399 | 🟠 | A |
-| [V-33](docs/vulnerabilities/V-33-playername-command-injection.md) | 玩家名未过滤拼入 `system()` | `evalPlayer` 0x654af（`cp -rf %s/%s/* ./`） | 🔴 | A+B |
+| [V-33](docs/vulnerabilities/V-33-playername-command-injection.md) | 玩家名未过滤拼入 `system()`（需名单被污染） | `evalPlayer` 0x654af（`cp -rf %s/%s/* ./`） | 🟠 | A+B |
 | [V-34](docs/vulnerabilities/V-34-gotodir-cleanup.md) | 评测前 `find|unlink; rm -rf *` 作用于可配置目录 | `gotoDir` 0x6658e | 🟠 | A |
 
 ### 网络与工程问题
