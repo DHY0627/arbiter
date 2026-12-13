@@ -12,18 +12,25 @@
 
 现状：`runUnderCtrl` 里先 setuid 后 setgid，且不检查返回值，失败后仍继续执行选手代码。
 
+部署前提：评测机实际以普通用户运行（非 root）。此时没有 `CAP_SETUID`，四个调用
+全部 `EPERM`，选手与评测器同 uid（同用户越权）；仅当评测机被 root 启动时，选手才
+能 `setuid(0)` 恢复 root。修复必须两种部署都正确：
+
 修复：
 
 ```c
-/* 顺序：先 setgroups/setgid 再 setuid；任何一步失败都必须终止 */
-if (setgroups(0, NULL) != 0 ||
-    setgid(gid) != 0 ||
-    setuid(uid) != 0) {
-    fprintf(stderr, "drop privileges failed: %s\n", strerror(errno));
-    _exit(126);          /* fail-closed，绝不在 root 下跑选手代码 */
+/* euid==0 才需要（也才能）切换身份；失败必须终止 */
+if (geteuid() == 0) {
+    if (setgroups(0, NULL) != 0 ||
+        setgid(gid) != 0 ||
+        setuid(uid) != 0) {
+        fprintf(stderr, "drop privileges failed: %s\n", strerror(errno));
+        _exit(126);      /* fail-closed，绝不在 root 下跑选手代码 */
+    }
+    if (setuid(0) == 0) _exit(126);   /* 降权后复核：确认回不到 root */
 }
-/* 降权后复核 */
-if (getuid() != uid || geteuid() != uid) _exit(126);
+/* 普通用户部署：无 CAP_SETUID，保持自身身份；部署方应让评测器本身
+   以专用低权限用户运行，否则选手与评测器同用户，隔离无从谈起。 */
 ```
 
 ### V-05 无进程组隔离，可杀评测器

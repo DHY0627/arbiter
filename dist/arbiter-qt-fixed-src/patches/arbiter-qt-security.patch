@@ -48,7 +48,7 @@ diff -ruN fix/arbiter_qt_original/CMakeLists.txt fix/arbiter_qt_fixed/CMakeLists
  add_executable(filter_tool tools/filter.cpp)
 diff -ruN fix/arbiter_qt_original/README.md fix/arbiter_qt_fixed/README.md
 --- fix/arbiter_qt_original/README.md	2026-12-13 09:20:21.235454703 +0800
-+++ fix/arbiter_qt_fixed/README.md	2026-12-13 09:30:18.554157361 +0800
++++ fix/arbiter_qt_fixed/README.md	2026-12-13 09:42:39.154382316 +0800
 @@ -1,4 +1,4 @@
 -# arbiter_local_qt —— 反汇编还原的 Qt5 工程
 +# arbiter_local_qt —— 反汇编还原的 Qt5 工程（安全加固版）
@@ -183,7 +183,7 @@ diff -ruN fix/arbiter_qt_original/README.md fix/arbiter_qt_fixed/README.md
 +| 类别 | 修复 |
 +|---|---|
 +| 命令注入（V-12/19/22/23/25） | 所有 `system()` 改为 `execvp`/进程内复制 |
-+| 降权（V-01） | 先组后户、失败 `_exit(126)`、`setuid(0)` 自检 |
++| 降权（V-01） | `euid==0` 才切换：先组后户、失败 `_exit(126)`、`setuid(0)` 自检；普通用户运行保持自身身份 |
 +| 资源限制（V-14/16） | 硬限制=软限制，追加 CPU/CORE/FSIZE/NOFILE/NPROC |
 +| score 文件（V-17/20） | 每次评测 `mkstemp` 私有文件 + `O_NOFOLLOW` |
 +| 字符串溢出（V-08/08b/13/18/21/34） | 全部 `snprintf`/有界拷贝 |
@@ -199,8 +199,8 @@ diff -ruN fix/arbiter_qt_original/README.md fix/arbiter_qt_fixed/README.md
  请勿用于未经授权的系统。
 diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 --- fix/arbiter_qt_original/src/core.cpp	2026-12-13 09:20:21.238788013 +0800
-+++ fix/arbiter_qt_fixed/src/core.cpp	2026-12-13 09:22:10.751347830 +0800
-@@ -1,29 +1,39 @@
++++ fix/arbiter_qt_fixed/src/core.cpp	2026-12-13 09:42:09.081316504 +0800
+@@ -1,29 +1,41 @@
 -// arbiter.cpp - Arbiter Local 评测核心的逆向还原实现
 -// 目标: 功能等价地复现 arbiter_local 的评测流程（不含 Qt GUI）
 +// core.cpp —— 评测核心（安全加固版）
@@ -214,6 +214,8 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 +//   V-19/V-23/V-25 命令注入 : system() → execvp()（argv 形式）
 +//   V-01 降权失败静默      : setgid/setuid 检查返回值，失败 _exit(126)
 +//   V-01 降权顺序          : 先 setgid(+setgroups) 再 setuid
++//   V-01 部署自适应        : euid==0 才切 uid:gid；普通用户运行保持自身身份
++//                            （原版 UID 60000/GID 2000，可用 ARBITER_RUN_UID/GID 覆盖）
 +//   V-14 rlimit 硬限制     : rlim_max = rlim_cur，子进程无法提回
 +//   V-16 资源限制          : 追加 CPU/CORE/FSIZE/NOFILE/NPROC
 +//   V-17/V-20 全局 score   : 每次评测 mkstemp 私有文件 + O_NOFOLLOW
@@ -249,13 +251,41 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
  // ---------------------------------------------------------------------------
  static pid_t userprogrampid = 0;
  
-@@ -32,80 +42,134 @@
+@@ -32,80 +44,173 @@
  
  static volatile sig_atomic_t g_alarm = 0;
  
 +// 降权目标：与原版一致（uid 60000 / gid 2000）
 +static constexpr uid_t kRunUid = 60000;
 +static constexpr gid_t kRunGid = 2000;
++
++// 部署事实：评测机可能以 root 运行，也可能以普通用户运行。
++// 普通用户运行时没有 CAP_SETUID，无法切换身份，此时选手进程只能继承
++// 评测机身份（部署方应把评测机本身跑在专用低权限用户下）。
++// 两个环境变量允许 root 部署时覆盖降权目标。
++static uid_t run_uid()
++{
++    const char* s = getenv("ARBITER_RUN_UID");
++    if (s && *s) {
++        char* end = nullptr;
++        unsigned long v = strtoul(s, &end, 10);
++        if (end && *end == '\0' && v < 4294967295UL)
++            return static_cast<uid_t>(v);
++    }
++    return kRunUid;
++}
++
++static gid_t run_gid()
++{
++    const char* s = getenv("ARBITER_RUN_GID");
++    if (s && *s) {
++        char* end = nullptr;
++        unsigned long v = strtoul(s, &end, 10);
++        if (end && *end == '\0' && v < 4294967295UL)
++            return static_cast<gid_t>(v);
++    }
++    return kRunGid;
++}
 +
  static void sig_alarm(int) { g_alarm = 1; }
  void sig_child(int) { /* 原程序: 空实现，仅用于打断 wait */ }
@@ -356,11 +386,22 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 -int runUnderCtrl(char* prog, float timelimit, int memlimit,
 +static void apply_child_limits(float timelimit, int memlimit)
 +{
-+    // 内存：硬限制与软限制一致（V-14）
++    // 内存：硬限制与软限制一致（V-14）。
++    // 普通用户部署时不能把硬限制抬到超过系统值，故先取 min(请求, 当前硬限制)；
++    // 若仍失败（例如容器内限制更严），退化为只压低软限制。
 +    if (memlimit > 0) {
 +        struct rlimit nr{};
-+        nr.rlim_cur = nr.rlim_max = static_cast<rlim_t>(memlimit) << 20;
-+        setrlimit(RLIMIT_AS, &nr);
++        rlim_t want = static_cast<rlim_t>(memlimit) << 20;
++        struct rlimit cur{};
++        if (getrlimit(RLIMIT_AS, &cur) == 0 &&
++            cur.rlim_max != RLIM_INFINITY && want > cur.rlim_max)
++            want = cur.rlim_max;
++        nr.rlim_cur = nr.rlim_max = want;
++        if (setrlimit(RLIMIT_AS, &nr) != 0) {
++            nr.rlim_cur = want;
++            nr.rlim_max = cur.rlim_max;
++            setrlimit(RLIMIT_AS, &nr);
++        }
 +    }
 +
 +    // CPU：软/硬都设为上限 + 1s，防止绕过（V-16）
@@ -413,11 +454,16 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
          if (used) *used = 0;
          if (exitcode) *exitcode = 0;
          return CORE_SYSERR;
-@@ -113,49 +177,41 @@
+@@ -113,49 +218,47 @@
  
      if (pid == 0) {
          // ---------------- 子进程 ----------------
--        alarm(0);
++        setpgid(0, 0);                       // 独立进程组：超时整组回收
++
++        // 禁止提权（配合降权，防止通过 setuid 文件提权）
++        prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
++
+         alarm(0);
 -        close(0);
 -        int fd0 = open("/dev/null", O_RDONLY);   // 0x74b79
 -        (void)fd0;
@@ -439,8 +485,25 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 -                    setrlimit(RLIMIT_AS, &nr);
 -                }
 -            }
--        }
-+        setpgid(0, 0);                       // 独立进程组：超时整组回收
++        close(0); (void)open("/dev/null", O_RDONLY);
++        close(1); (void)open("/dev/null", O_WRONLY);
++        close(2); (void)open("/dev/null", O_WRONLY);
++
++        apply_child_limits(timelimit, memlimit);
++
++        // 降权：先组权（含补充组清空），再用户权；任何一步失败立即退出。
++        // 原版由 setuid(60000) 先执行，失败后 setgid/seteuid 也必然失败，
++        // 但返回值全部被忽略，进程会带 root 权限继续跑（V-01 根因）。
++        //
++        // 部署自适应：评测机以 root 启动时才需要（也才能）切换身份；
++        // 以普通用户运行时没有 CAP_SETUID，强行 setuid 只会失败，
++        // 此时保持自身身份继续（选手与评测机同用户，需部署方隔离）。
++        if (geteuid() == 0) {
++            if (setgid(run_gid()) != 0) _exit(126);
++            if (setgroups(0, nullptr) != 0) _exit(126);
++            if (setuid(run_uid()) != 0) _exit(126);
++            if (setuid(0) == 0) _exit(126);  // 确认已无法回到 root
+         }
  
 -        // 降权（原程序顺序: seteuid -> setuid -> setgid -> setegid，均不检查返回值）
 -        seteuid(60000);
@@ -451,24 +514,6 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 -        execl(prog, prog, static_cast<char*>(nullptr));   // 0x74bde
 -        perror("#####execl error");                        // 0x74f88
 -        _exit(-1);
-+        // 禁止提权（配合降权，防止通过 setuid 文件提权）
-+        prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
-+
-+        alarm(0);
-+        close(0); (void)open("/dev/null", O_RDONLY);
-+        close(1); (void)open("/dev/null", O_WRONLY);
-+        close(2); (void)open("/dev/null", O_WRONLY);
-+
-+        apply_child_limits(timelimit, memlimit);
-+
-+        // 降权：先组权（含补充组清空），再用户权；任何一步失败立即退出。
-+        // 原版由 setuid(60000) 先执行，失败后 setgid/seteuid 也必然失败，
-+        // 但返回值全部被忽略，进程会带 root 权限继续跑（V-01 根因）。
-+        if (setgid(kRunGid) != 0) _exit(126);
-+        if (setgroups(0, nullptr) != 0) _exit(126);
-+        if (setuid(kRunUid) != 0) _exit(126);
-+        if (setuid(0) == 0) _exit(126);      // 确认已无法回到 root
-+
 +        char* const argv[] = { const_cast<char*>(prog), nullptr };
 +        execv(prog, argv);
 +        _exit(127);
@@ -488,7 +533,7 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
  
      int st = 0;
      struct rusage ru{};
-@@ -165,23 +221,22 @@
+@@ -165,23 +268,22 @@
  
          if (r < 0 && errno == EINTR) {
              if (g_alarm) {
@@ -516,7 +561,7 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
          if (used) *used = 0;
          if (exitcode) *exitcode = 0;
          return CORE_SYSERR;
-@@ -194,15 +249,14 @@
+@@ -194,15 +296,14 @@
      if (used) *used = t;
      if (exitcode) *exitcode = WIFEXITED(st) ? WEXITSTATUS(st) : -1;
  
@@ -535,7 +580,7 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
          return CORE_MLE;
      }
  
-@@ -212,52 +266,78 @@
+@@ -212,52 +313,78 @@
  
  // ---------------------------------------------------------------------------
  // callfilter  (0x75140)
@@ -633,7 +678,7 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
  
      if (fscanf(f, "%d", &s) != 1) {
          fclose(f);
-@@ -265,81 +345,128 @@
+@@ -265,81 +392,128 @@
          return -1;
      }
      fclose(f);
@@ -689,11 +734,11 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 -    snprintf(prog, sizeof(prog), "./%s", task);
 +    if (!t || !score || !used || !status)
 +        return CORE_SYSERR;
-+
+ 
 +    *score = 0;
 +    *used = 0.0f;
 +    status[0] = '\0';
- 
++
 +    // 字段长度与字符校验：拒绝路径分隔符/控制字符/超长（V-33 供应链）
 +    if (t->home.size() >= 1024 || t->taskname.size() >= 128 || t->plugname.size() >= 128)
 +        return CORE_SYSERR;
@@ -747,6 +792,8 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 +    argv[2] = out_arg;
 +    argv[3] = ans;
 +    argv[4] = nullptr;
++
++    int frc = callfilter(argv, score_path);
  
 -    // 5) 调用 filter: "./%s %s.in %s.out %s/evaldata/%s%d.ans"
 -    snprintf(cmd, sizeof(cmd), "./%s %s.in %s.out %s/%s/%s%d.ans",
@@ -759,8 +806,6 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
 -    char scorepath[512];
 -    snprintf(scorepath, sizeof(scorepath), "%s", "/tmp/_eval.score");
 -    if (readscorefile(scorepath, score) < 0) {
-+    int frc = callfilter(argv, score_path);
-+
 +    // 5) 读分；filter 异常或文件不可读一律 0 分（V-31）
 +    if (frc != 0) {
          *score = 0;
@@ -810,7 +855,7 @@ diff -ruN fix/arbiter_qt_original/src/core.cpp fix/arbiter_qt_fixed/src/core.cpp
  
      int sum = 0;
      for (int i = 1; i <= t->samplenum; ++i) {
-@@ -349,7 +476,6 @@
+@@ -349,7 +523,6 @@
  
          sampletest(t, i, &sc, &used, st);
  

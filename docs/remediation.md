@@ -12,7 +12,7 @@
 
 ### 1. 修复降权时序（V-01）
 
-**问题**：`runUnderCtrl`（0x74a20）先 `seteuid(60000)`，后 `setuid(60000)`。Linux 语义下 `setuid` 作用于全部三组 id，但 `seteuid` 在前已把 euid 改成 60000，调用 `setuid(60000)` 时 euid 已非 0，**无法设置 suid**，`suid` 保持 0；父进程（评测器）以 root 运行，`fork` 出来的子进程 `ruid=0, suid=0`。
+**问题**：`runUnderCtrl`（0x74a20）先 `seteuid(60000)`，后 `setuid(60000)`。Linux 语义下 `setuid` 作用于全部三组 id，但 `seteuid` 在前已把 euid 改成 60000，调用 `setuid(60000)` 时 euid 已非 0，**无法设置 suid**，`suid` 保持 0；父进程（评测器）以 root 运行时，`fork` 出来的子进程 `ruid=0, suid=0`；以普通用户运行时（实际部署），四个调用全部 `EPERM`，选手与评测器同 uid（见 [V-01 部署前提](vulnerabilities/V-01-setuid-order.md)）。
 
 **修复**：
 

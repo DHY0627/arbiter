@@ -50,7 +50,7 @@ chmod 0555 /path/to/task/filter
 
 | 漏洞 | 修复方式 |
 |---|---|
-| V-01 降权失败继续 | 拦截 `setuid/setgid/seteuid/setegid`，失败即 `_exit(126)` |
+| V-01 降权失败继续 | 拦截 `setuid/setgid/seteuid/setegid`，失败即 `_exit(126)`（仅真实 uid 仍为 0 时；普通用户部署放行，由源码层处理） |
 | V-03 输出符号链接 | `fopen("...out","r")` 改为 `lstat`+`O_NOFOLLOW`+`S_ISREG` 校验 |
 | V-12 / V-19 | `system()` 拦截 `;` `` ` `` `$` `\n` `\r` `&` 等元字符，拒绝执行 |
 | V-14 硬限制 INFINITY | 拦截 `setrlimit(RLIMIT_AS)`，硬限制钳制为软限制值 |

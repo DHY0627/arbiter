@@ -5,7 +5,7 @@
  *       LD_PRELOAD 拦截 libc 调用，在「评测器以 root 直接启动（未设 setuid 位）」
  *       的场景下修复下列漏洞：
  *
- *   V-01  setuid/setgid 失败必须中止（不再静默继续）
+ *   V-01  setuid/setgid 失败必须中止（仅当真实 uid 仍为 0；普通用户部署放行）
  *   V-03  filter 打开 .out 时禁止跟随符号链接，且必须是普通文件（顺带修 V-30 FIFO）
  *   V-12  命令模板拼接注入（system 元字符过滤，compat 模式）
  *   V-14  RLIMIT_AS 硬限制不得为 INFINITY
@@ -174,19 +174,31 @@ __attribute__((constructor)) static void harden_init(void) {
       strict_mode ? "strict" : "compat", g_score_path);
 }
 
-/* ---------- V-01：降权失败必须中止 ---------- */
-
+/* ---------- V-01：降权失败必须中止 ----------
+ *
+ * 部署前提：评测机可能以 root 运行，也可能以普通用户运行（官方 NOI Linux
+ * 的启动方式）。只有「真实 uid 仍为 0」时，降权失败才意味着选手进程能
+ * setuid(0) 恢复 root / 或仍以 root 身份运行，此时必须中止。
+ *
+ * 非 root 运行时原版 setuid(60000) 本来就会 EPERM，原程序忽略后继续以当前
+ * 身份评测 —— 这是既有的同 uid 越权问题（V-01 部署前提），加固库不能把它
+ * 变成硬失败（否则整台评测机对所有选手都返回 126）。该场景由源码修复层
+ * 处理（普通用户部署时保持自身身份）。
+ */
 static void fatal_drop(const char *fn, int rc) {
   LOG("FATAL: %s failed (rc=%d, errno=%d:%s) —— 拒绝在未降权状态下继续评测",
       fn, rc, errno, strerror(errno));
   _exit(126);
 }
 
+/* 真实 uid 仍为 0：失败后仍可能拿到/保留 root 特权 */
+static int still_root(void) { return getuid() == 0; }
+
 int setuid(uid_t u) {
   int rc;
   resolve();
   rc = real_setuid(u);
-  if (rc != 0) fatal_drop("setuid", rc);
+  if (rc != 0 && still_root()) fatal_drop("setuid", rc);
   return rc;
 }
 
@@ -194,7 +206,7 @@ int setgid(gid_t g) {
   int rc;
   resolve();
   rc = real_setgid(g);
-  if (rc != 0) fatal_drop("setgid", rc);
+  if (rc != 0 && still_root()) fatal_drop("setgid", rc);
   return rc;
 }
 
@@ -202,7 +214,7 @@ int seteuid(uid_t u) {
   int rc;
   resolve();
   rc = real_seteuid(u);
-  if (rc != 0) fatal_drop("seteuid", rc);
+  if (rc != 0 && still_root()) fatal_drop("seteuid", rc);
   return rc;
 }
 
@@ -210,7 +222,7 @@ int setegid(gid_t g) {
   int rc;
   resolve();
   rc = real_setegid(g);
-  if (rc != 0) fatal_drop("setegid", rc);
+  if (rc != 0 && still_root()) fatal_drop("setegid", rc);
   return rc;
 }
 
@@ -229,7 +241,21 @@ int setrlimit(__rlimit_resource_t res, const struct rlimit *rl) {
   if (res == RLIMIT_CORE) {
     c.rlim_cur = c.rlim_max = 0; /* V-16 */
   }
-  return real_setrlimit(res, &c);
+  {
+    int rc = real_setrlimit(res, &c);
+    /* 普通用户部署时无法把硬限制抬到系统值以上：退化为只压低软限制 */
+    if (rc != 0 && res == RLIMIT_AS) {
+      struct rlimit cur;
+      if (getrlimit(RLIMIT_AS, &cur) == 0) {
+        struct rlimit nr = c;
+        if (cur.rlim_max != RLIM_INFINITY && nr.rlim_max > cur.rlim_max)
+          nr.rlim_max = cur.rlim_max;
+        if (nr.rlim_cur > nr.rlim_max) nr.rlim_cur = nr.rlim_max;
+        rc = real_setrlimit(res, &nr);
+      }
+    }
+    return rc;
+  }
 }
 
 /* ---------- V-17：score 文件禁止跟随符号链接 ---------- */

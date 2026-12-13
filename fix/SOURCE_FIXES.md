@@ -17,8 +17,8 @@
 
 | 漏洞 | 文件 | 函数/位置 | 修复方式 |
 |---|---|---|---|
-| V-01 降权失败静默 | `src/core.cpp` | `runUnderCtrl` 子进程 | 先 `setgid`+`setgroups` 再 `setuid`，任一步失败 `_exit(126)`；再 `setuid(0)` 自检 |
-| V-01 降权顺序 | `src/core.cpp` | `runUnderCtrl` | 原顺序 `seteuid→setuid→setgid→setegid` 改为 `setgid→setgroups→setuid` |
+| V-01 降权失败静默 | `src/core.cpp` | `runUnderCtrl` 子进程 | `euid==0` 时先 `setgid`+`setgroups` 再 `setuid`，任一步失败 `_exit(126)`；再 `setuid(0)` 自检；普通用户运行时不切换身份（部署自适应） |
+| V-01 降权顺序 | `src/core.cpp` | `runUnderCtrl` | 原顺序 `seteuid→setuid→setgid→setegid` 改为 `setgid→setgroups→setuid`；降权目标可由 `ARBITER_RUN_UID/GID` 覆盖 |
 | V-03 输出文件符号链接 | `src/core.cpp`, `src/secutil.*` | `sampletest`, `callfilter` | 读前 `lstat` 判普通文件，打开带 `O_NOFOLLOW` |
 | V-03 判分器读输出 | `tools/filter.cpp` | `read_regular_file` | `lstat` + `O_NOFOLLOW`，非普通文件直接判 0 |
 | V-06 部分给分 | `tools/filter.cpp` | `main` | 保留比例给分但只做精确 token 比较 |

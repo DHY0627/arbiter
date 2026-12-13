@@ -87,7 +87,7 @@ ARBITER_HARDEN_MODE=strict ./wrapper.sh       # 以加固库启动评测器
 
 | 类别 | 漏洞 | 修复手段 |
 |---|---|---|
-| 降权 | V-01 | 先组后户、失败 `_exit(126)`、`setuid(0)` 自检 |
+| 降权 | V-01 | `euid==0` 才切换：先组后户、失败 `_exit(126)`；普通用户运行保持自身身份 |
 | 命令注入/路径 | V-12/19/22/23/25 | 全部 `system()` → `execvp` / 进程内 `QDir` 复制删除 |
 | 资源限制 | V-14/16 | rlim_max 钳制；追加 CPU/CORE/FSIZE/NOFILE/NPROC |
 | score 文件 | V-17/18/20 | 每次评测 `mkstemp` 私有文件 + `O_NOFOLLOW`，有界回填 |

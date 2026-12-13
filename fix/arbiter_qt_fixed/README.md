@@ -138,7 +138,7 @@ g++ -std=c++17 -O2 -o /tmp/filter tools/filter.cpp
 | 类别 | 修复 |
 |---|---|
 | 命令注入（V-12/19/22/23/25） | 所有 `system()` 改为 `execvp`/进程内复制 |
-| 降权（V-01） | 先组后户、失败 `_exit(126)`、`setuid(0)` 自检 |
+| 降权（V-01） | `euid==0` 才切换：先组后户、失败 `_exit(126)`、`setuid(0)` 自检；普通用户运行保持自身身份 |
 | 资源限制（V-14/16） | 硬限制=软限制，追加 CPU/CORE/FSIZE/NOFILE/NPROC |
 | score 文件（V-17/20） | 每次评测 `mkstemp` 私有文件 + `O_NOFOLLOW` |
 | 字符串溢出（V-08/08b/13/18/21/34） | 全部 `snprintf`/有界拷贝 |
