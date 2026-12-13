@@ -19,3 +19,7 @@ build/
 *.dSYM/
 /core
 /core.*
+
+# 修复代码已迁移到独立仓库 arbiter-fix（本仓库不再跟踪）
+/fix/
+/dist/
