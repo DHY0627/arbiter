@@ -1,4 +1,4 @@
-# arbiter_local_qt —— 反汇编还原的 Qt5 工程
+# arbiter_local_qt —— 反汇编还原的 Qt5 工程（安全加固版）
 
 > 目标：NOI Linux 2.0 自带评测器 `arbiter_local`
 > 二进制：`/usr/local/arbiter/local/arbiter_local`（1,065,888 B，BuildID `cd86a576…`）
@@ -6,24 +6,38 @@
 
 ---
 
+## 〇、这是修复版
+
+本目录是**安全加固版**，原始还原工程（保留原缺陷的版本）见上层目录
+`../arbiter_qt_original/`。与原始还原版的差异见 `../SOURCE_FIXES.md` 与
+`../patches/arbiter-qt-security.patch`。
+
+已修复：命令注入、降权失败静默、rlimit 硬限制、全局 score 文件竞争、
+字符串溢出（FTP/score 消息）、路径穿越、判分器 NaN/eps/32 位截断等。
+**未在源码层表达的原程序栈布局缺陷**（如 32 位 `strcpy_chk`）不在本工程范围，
+运行期兜底见 `../arbiter_harden.c`。
+
+---
+
 ## 一、项目结构
 
 ```
-arbiter_qt/
-├── CMakeLists.txt          Qt5 构建脚本（AUTOMOC）
+arbiter_qt_fixed/
+├── CMakeLists.txt          Qt5 构建脚本（AUTOMOC，含加固编译选项）
 ├── arbiter.pro             qmake 工程文件
 ├── src/
 │   ├── main.cpp            入口（对应 main 0x17b50）
 │   ├── types.h             PlayerInfo/TeamInfo/TaskResult/TeamResult/ScoreTable
-│   ├── core.h / core.cpp   评测原语（无 Qt，纯 POSIX）
-│   ├── setupinfo.h/.cpp    CSetupInfo/CDayInfo/CTaskInfo/CPlayerInfo
-│   ├── ftp.h / ftp.cpp     GetByFTP（FTP 客户端）
+│   ├── core.h / core.cpp   评测原语（无 Qt，纯 POSIX，已加固）
+│   ├── secutil.h / .cpp    【新增】安全工具层（execvp / 路径校验 / 私有文件）
+│   ├── setupinfo.h/.cpp    CSetupInfo/CDayInfo/CTaskInfo/CPlayerInfo（含名字校验）
+│   ├── ftp.h / ftp.cpp     GetByFTP（FTP 客户端，全部有界拷贝）
 │   ├── stat.h / stat.cpp   MyStat/PlayerStat/TeamStat
 │   ├── report.h / .cpp     CPrintReport/CFinalPrint
-│   ├── thread.h / .cpp     MyThread（QThread）
-│   ├── mainwindow.h/.cpp   MainWindow
+│   ├── thread.h / .cpp     MyThread（QThread，gotoDir 去 shell）
+│   ├── mainwindow.h/.cpp   MainWindow（adddir 去 shell）
 │   └── dialogs.h / .cpp    NewGameDlg/AddPlayerDialog/CFileIssueDlg/SelectDlg/ViewResultDialog
-├── tools/filter.cpp        filter 独立实现
+├── tools/filter.cpp        安全判分器（示例 fulltext_e）
 └── examples/               演示题包
 ```
 
@@ -82,11 +96,13 @@ arbiter_qt/
 
 ## 三、构建
 
+依赖：Qt5 Core / Gui / Widgets / PrintSupport / Network（5.12+），CMake 或 qmake。
+
 ### 方式一：CMake（推荐）
 
 ```sh
 mkdir build && cd build
-cmake .. -DCMAKE_PREFIX_PATH=/usr/lib/x86_64-linux-gnu/cmake
+cmake .. -DCMAKE_BUILD_TYPE=Release
 make -j4
 ./arbiter_local
 ```
@@ -99,57 +115,39 @@ make -j4
 ./arbiter_local
 ```
 
-依赖：Qt5 Core / Gui / Widgets / PrintSupport / Network（5.12+）
+### 只验证纯 POSIX 部分（无需 Qt）
 
----
-
-## 四、还原程度说明
-
-| 模块 | 程度 | 说明 |
-|---|---|---|
-| core（评测链路） | **完整** | 逐指令还原，含原有缺陷 |
-| ftp（GetByFTP） | **完整** | 含裸 strcpy、32 字节缓冲等缺陷 |
-| setupinfo | **功能等价** | 配置文件解析按原格式实现 |
-| stat（统计） | **主要逻辑** | 接口完整，聚合算法简化 |
-| report（报表） | **接口完整** | PDF 绘制用 Qt 重写 |
-| thread | **完整** | 调用 core 层 |
-| mainwindow | **关键槽完整** | 165 个方法中还原了主要槽，其余为骨架 |
-| dialogs | **接口完整** | 5 个对话框，UI 用 Qt 重建 |
-
-**原程序的缺陷被刻意保留**（这是还原工程，不是修复工程）：
-
-- `ParsePasvReply` 的裸 `strcpy` 与 32 字节 host 缓冲
-- `readscorefile` 的 `strcpy(path, line)`
-- `adddir` / `evalPlayer` 的 `system()` 命令拼接（无引号）
-- `gotoDir` 的 `find -name "*"|xargs -l1 unlink`
-- rlimit 只设 AS 与 CORE，`rlim_max = INF`
-- setuid/setgid 顺序
-
----
-
-## 五、构建验证记录
-
-容器内用 rootfs 的 Qt5 头文件与 moc 验证：
-
-```
-moc 5.12.8      → 生成 moc_mainwindow/moc_dialogs/moc_thread
-g++ -c 全部 12 个编译单元 → 0 error
+```sh
+g++ -std=c++17 -Wall -Wextra -D_GNU_SOURCE -c src/secutil.cpp -o /tmp/secutil.o
+g++ -std=c++17 -Wall -Wextra -D_GNU_SOURCE -c src/core.cpp   -o /tmp/core.o
+g++ -std=c++17 -O2 -o /tmp/filter tools/filter.cpp
 ```
 
-**链接未在容器内完成**：rootfs 的 Qt 库 `DT_RPATH` 指向 `/lib/x86_64-linux-gnu`，宿主机该路径不存在，`ld` 无法解析 `libm.so.6`。在有完整 Qt5 开发环境（NOI Linux）的机器上可直接 `cmake && make`。
+### 判分器安全测试
+
+```sh
+../build_fixed.sh     # 编译 core/secutil/filter 并跑 7 项安全测试
+```
 
 ---
 
-## 六、与原版二进制的关系
+## 四、修复对照
 
-- 类名、方法名、参数类型来自 `nm -C` 符号表
-- 函数体逻辑来自 `objdump -d` 反汇编
-- 常量（eps=0.1、缓冲 512、0xc8 等）来自 `.rodata` 与栈帧分析
-- 命令模板（`cp -rf %s/%s/* ./` 等）来自 `.rodata` 字符串
+完整对照表见 `../SOURCE_FIXES.md`。摘要：
+
+| 类别 | 修复 |
+|---|---|
+| 命令注入（V-12/19/22/23/25） | 所有 `system()` 改为 `execvp`/进程内复制 |
+| 降权（V-01） | 先组后户、失败 `_exit(126)`、`setuid(0)` 自检 |
+| 资源限制（V-14/16） | 硬限制=软限制，追加 CPU/CORE/FSIZE/NOFILE/NPROC |
+| score 文件（V-17/20） | 每次评测 `mkstemp` 私有文件 + `O_NOFOLLOW` |
+| 字符串溢出（V-08/08b/13/18/21/34） | 全部 `snprintf`/有界拷贝 |
+| 路径穿越（V-33） | 玩家名/任务名/filter 名单分量校验 + realpath 越界校验 |
+| 判分器（V-26~31） | 拒 nan/inf、eps 1e-6、long long 精确比较、普通文件校验 |
 
 ---
 
-## 七、安全研究用途声明
+## 五、安全研究用途声明
 
 本工程仅用于安全研究与教学，还原对象为公开发布的评测器二进制。
 请勿用于未经授权的系统。
