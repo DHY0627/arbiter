@@ -15,7 +15,7 @@ build/
 *.swp
 .DS_Store
 
-# 本地分析残留
+# 本地分析残留（只忽略根目录 core dump，避免误伤 src/core.cpp）
 *.dSYM/
-core
-core.*
+/core
+/core.*
