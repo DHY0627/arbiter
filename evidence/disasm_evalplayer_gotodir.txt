@@ -102,7 +102,24 @@
 | 0x99dc2 | `chmod 444 ./%s.in` |
 | 0x99df3 | `./%s %s.in %s.out %s` |
 
-## 7. 名单导入链
+## 7. 玩家目录由名单名字创建（QDir::mkdir）
+
+`evalPlayer` 用 `QString::append` 拼出 `<home>/players/day<N>/<player>` 后**按名单名字创建目录**，
+即目录名来自名单而不是文件系统扫描；Linux 文件名允许 `;`、`$`、反引号、空格，故「名字是合法文件名」并不能阻止注入。
+
+```asm
+64ad6:  mov    0x8(%rsp),%rsi
+64adb:  mov    %r15,%rdi
+64ade:  call   12e60 <QString::append>
+64ae3:  mov    %r15,%rsi
+64ae6:  mov    %r13,%rdi
+64ae9:  call   12010 <QDir::mkdir(QString const&)>   # 按名单名字建玩家目录
+
+65100:  ...  同上，第二处 mkdir
+6515a:  call   12010 <QDir::mkdir(QString const&)>
+```
+
+## 8. 名单导入链
 
 ```
 MainWindow::importPlayerSlot(0x1da60)
