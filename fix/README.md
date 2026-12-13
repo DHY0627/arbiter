@@ -6,8 +6,14 @@ Arbiter Local 是闭源二进制，无法直接重新编译。本目录提供**�
 |---|---|---|---|
 | 运行时加固 | `arbiter_harden.c` → `libarbiter_harden.so` | LD_PRELOAD 拦截 libc，修复降权、注入、符号链接、FIFO、资源限制类问题 | ✅ 是 |
 | 判分器替换 | `safe_filter.c` → `safe_filter` | 替换题包自带 filter，修复 NaN/eps/截断/空输出/FIFO 类判分漏洞 | ✅ 是 |
-| 源码级修复 | `patch-notes.md` | 拿到源码后应改的 diff（`system`→`execvp`、`sscanf` 宽度、rlimit 全套等） | 参考 |
+| 源码级修复 | `arbiter_qt_fixed/` + `patches/arbiter-qt-security.patch` | 在反汇编还原的 Qt5 工程上**直接改代码**，从根上消灭注入/越界/降权/资源限制类问题 | ✅ 可构建 |
+| 编目与建议 | `patch-notes.md` | 若只有二进制、没有源码时的修改清单（现已被上一行取代） | 参考 |
 
+> **源码级修复**：`arbiter_qt_fixed/` 是基于反汇编还原的完整 Qt5 工程，已修复
+> V-01/V-03/V-08/08b/09/10/12/13/14/16/17/18/19/21/22/23/25/26~31/33/34 等
+> 源码可表达的漏洞，详见 [`SOURCE_FIXES.md`](SOURCE_FIXES.md)。运行 `./build_fixed.sh`
+> 可编译纯 POSIX 部分并跑判分器安全测试。
+>
 > ⚠️ **限制**：`LD_PRELOAD` 对 **setuid 二进制无效**。若 `arbiter_local` 带 setuid 位，
 > 必须 `chmod u-s` 后由 root 直接启动，再通过 `wrapper.sh` 加载加固层。
 > 若评测机必须保留 setuid 运行方式，请以 `patch-notes.md` 的源码修复为准。
@@ -16,11 +22,21 @@ Arbiter Local 是闭源二进制，无法直接重新编译。本目录提供**�
 
 ```bash
 cd fix
-./build.sh                 # 编译 + 自测（无需 root）
+./build.sh                 # 编译加固库 + 安全判分器并自测（无需 root）
+./build_fixed.sh           # 编译源码级修复的 POSIX 部分 + 判分器安全测试
 sudo ./wrapper.sh /path/to/arbiter_local   # 以 root 启动加固后的评测器
 ```
 
-判分器替换（以某题包为例）：
+源码级修复（推荐，根治）：
+
+```bash
+cd fix
+patch -p0 < patches/arbiter-qt-security.patch   # 应用到 arbiter_qt_original/
+# 或在有 Qt5 开发环境的机器上直接构建修复版
+cd arbiter_qt_fixed && mkdir build && cd build && cmake .. && make -j4
+```
+
+判分器替换（无法重编译时的兜底）：
 
 ```bash
 # 把题包里的 filter 换成安全实现（接口：<input> <output> <answer>）

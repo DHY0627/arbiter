@@ -213,16 +213,20 @@ arbiter-audit/
 │       └── ...
 ├── poc/                           # 15 个验证性 PoC 源码
 ├── evidence/                      # 反汇编片段与实测矩阵
-├── fix/                           # 修复代码（本次新增）
+├── fix/                           # 修复代码（三层）
 │   ├── arbiter_harden.c           # LD_PRELOAD 运行时加固库
 │   ├── safe_filter.c              # 安全判分器参考实现
 │   ├── wrapper.sh                 # root 启动 + 资源限制封装
-│   ├── patch-notes.md             # 源码级修复建议
+│   ├── arbiter_qt_original/       # 反汇编还原的 Qt5 工程（基线）
+│   ├── arbiter_qt_fixed/          # 源码级修复版工程
+│   ├── patches/                   # 统一 unified diff
+│   ├── SOURCE_FIXES.md            # 漏洞→源码修改点对照表
+│   ├── patch-notes.md             # 仅有二进制时的修改清单
 │   └── tests/                     # 加固/判分器自测
 └── scripts/                       # 复现与构建脚本
 ```
 
-> 修复代码的用法与覆盖范围见 [fix/README.md](fix/README.md)。
+> 修复代码分三层：源码级修复（`arbiter_qt_fixed/`，根治）、运行时加固库（`arbiter_harden.c`，兜底）、安全判分器（`safe_filter.c` / `tools/filter.cpp`）。用法与覆盖范围见 [fix/README.md](fix/README.md) 与 [fix/SOURCE_FIXES.md](fix/SOURCE_FIXES.md)。
 
 ---
 
